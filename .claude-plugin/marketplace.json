@@ -1,0 +1,12 @@
+{
+  "name": "kosarev-skills",
+  "description": "Claude skills by Igor Kosarev",
+  "owner": { "name": "Igor Kosarev", "url": "https://github.com/igorkosarev" },
+  "plugins": [
+    {
+      "name": "er-diagram",
+      "source": "./",
+      "description": "Clean ER diagrams from DDL, prose or messy schemas: orthogonal lines, semantic groups, arc jumps at crossings."
+    }
+  ]
+}

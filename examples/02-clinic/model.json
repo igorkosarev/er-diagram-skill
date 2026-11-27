@@ -1,0 +1,31 @@
+{
+  "pageTitle": "Clinic ERD",
+  "title": "Clinic booking system",
+  "subtitle": "Built from a plain-English description. Types, keys and groups were proposed by the skill.",
+  "lang": "en",
+  "direction": "DOWN",
+  "groups": [
+    { "title": "Clinic", "tables": {
+      "specialties": ["int id PK", "string name UK"],
+      "doctors": ["int id PK", "string full_name", "int specialty_id FK", "int head_doctor_id FK"],
+      "rooms": ["int id PK", "string number UK"]
+    }},
+    { "title": "Bookings", "tables": {
+      "patients": ["int id PK", "string full_name", "date birth_date", "string phone"],
+      "appointments": ["int id PK", "int patient_id FK", "int doctor_id FK", "int room_id FK | empty for online", "datetime starts_at", "datetime ends_at"]
+    }},
+    { "title": "Medical records", "tables": {
+      "visit_notes": ["int id PK", "int appointment_id FK,UK", "text summary"],
+      "prescriptions": ["int id PK", "int visit_note_id FK", "string medication", "string dosage"]
+    }}
+  ],
+  "relations": [
+    ["specialties", "doctors", "specialty_id", "specialty"],
+    ["doctors", "doctors", "head_doctor_id", "reports to", "0..1:0..N"],
+    ["patients", "appointments", "patient_id", "books"],
+    ["doctors", "appointments", "doctor_id", "sees"],
+    ["rooms", "appointments", "room_id", "held in", "0..1:0..N"],
+    ["appointments", "visit_notes", "appointment_id", "note", "1:0..1"],
+    ["visit_notes", "prescriptions", "visit_note_id", "prescribes", "1:0..N"]
+  ]
+}

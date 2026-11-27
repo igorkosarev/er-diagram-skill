@@ -1,0 +1,66 @@
+{
+  "pageTitle": "Warehouse ERD",
+  "title": "Warehouse & fulfilment",
+  "subtitle": "Redrawn from a Mermaid erDiagram. Cardinalities are copied from the source; groups were proposed by the skill.",
+  "lang": "en",
+  "direction": "DOWN",
+  "groups": [
+    { "title": "Catalog", "tables": {
+      "SUPPLIER": ["int id PK", "string name", "string country"],
+      "CATEGORY": ["int id PK", "string name"],
+      "PRODUCT": ["int id PK", "string sku UK", "string name", "int supplier_id FK", "int category_id FK"]
+    }},
+    { "title": "Storage", "tables": {
+      "WAREHOUSE": ["int id PK", "string code UK", "string city"],
+      "BIN": ["int id PK", "int warehouse_id FK", "string code"],
+      "STOCK_LEVEL": ["int product_id PK,FK", "int bin_id PK,FK", "int qty"]
+    }},
+    { "title": "Purchasing", "tables": {
+      "PURCHASE_ORDER": ["int id PK", "int supplier_id FK", "int warehouse_id FK", "date expected_on"],
+      "PO_LINE": ["int po_id PK,FK", "int product_id PK,FK", "int qty"]
+    }},
+    { "title": "Customers", "tables": {
+      "CUSTOMER": ["int id PK", "string name", "string email UK"],
+      "ADDRESS": ["int id PK", "int customer_id FK", "string line1", "string city"]
+    }},
+    { "title": "Sales", "tables": {
+      "SALES_ORDER": ["int id PK", "int customer_id FK", "int address_id FK", "string status"],
+      "SO_LINE": ["int id PK", "int order_id FK", "int product_id FK", "int qty"]
+    }},
+    { "title": "Fulfilment", "tables": {
+      "PICK_TASK": ["int id PK", "int so_line_id FK", "int bin_id FK", "int qty", "datetime done_at"],
+      "CARRIER": ["int id PK", "string name"],
+      "SHIPMENT": ["int id PK", "int order_id FK", "int warehouse_id FK", "int carrier_id FK", "string tracking_no"],
+      "PARCEL": ["int id PK", "int shipment_id FK", "decimal weight_kg"]
+    }}
+  ],
+  "relations": [
+    ["SUPPLIER", "PRODUCT", "supplier_id", "supplies", "1:0..N"],
+    ["CATEGORY", "PRODUCT", "category_id", "groups", "1:0..N"],
+    ["PRODUCT", "STOCK_LEVEL", "product_id", "stocked as", "1:0..N"],
+    ["WAREHOUSE", "BIN", "warehouse_id", "has", "1:1..N"],
+    ["BIN", "STOCK_LEVEL", "bin_id", "holds", "1:0..N"],
+    ["SUPPLIER", "PURCHASE_ORDER", "supplier_id", "receives", "1:0..N"],
+    ["PURCHASE_ORDER", "PO_LINE", "po_id", "contains", "1:1..N"],
+    ["PRODUCT", "PO_LINE", "product_id", "", "1:0..N"],
+    ["WAREHOUSE", "PURCHASE_ORDER", "warehouse_id", "delivered to", "1:0..N"],
+    ["CUSTOMER", "SALES_ORDER", "customer_id", "places", "1:0..N"],
+    ["CUSTOMER", "ADDRESS", "customer_id", "has", "1:0..N"],
+    ["ADDRESS", "SALES_ORDER", "address_id", "ships to", "1:0..N"],
+    ["SALES_ORDER", "SO_LINE", "order_id", "contains", "1:1..N"],
+    ["PRODUCT", "SO_LINE", "product_id", "", "1:0..N"],
+    ["SALES_ORDER", "SHIPMENT", "order_id", "fulfilled by", "1:0..N"],
+    ["WAREHOUSE", "SHIPMENT", "warehouse_id", "ships from", "1:0..N"],
+    ["CARRIER", "SHIPMENT", "carrier_id", "carries", "1:0..N"],
+    ["SHIPMENT", "PARCEL", "shipment_id", "packs", "1:1..N"],
+    ["BIN", "PICK_TASK", "bin_id", "pick from", "1:0..N"],
+    ["SO_LINE", "PICK_TASK", "so_line_id", "picked by", "1:0..N"]
+  ],
+  "notes": [
+    { "title": "Tables without relations", "rows": [
+      ["AUDIT_LOG", "id, entity, action, at"],
+      ["SETTINGS", "key, value"],
+      ["EXCHANGE_RATE", "currency, rate"]
+    ]}
+  ]
+}

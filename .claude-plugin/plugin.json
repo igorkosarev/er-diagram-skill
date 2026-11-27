@@ -1,0 +1,10 @@
+{
+  "name": "er-diagram",
+  "version": "1.0.0",
+  "description": "Draws a clean ER diagram from a text description, SQL DDL, Mermaid/DBML/PlantUML or an existing schema image: right-angle lines, entities grouped by meaning, arc jumps at crossings. Outputs an interactive HTML page plus optional SVG/PNG.",
+  "author": { "name": "Igor Kosarev", "url": "https://github.com/igorkosarev" },
+  "homepage": "https://github.com/igorkosarev/er-diagram-skill",
+  "repository": "https://github.com/igorkosarev/er-diagram-skill",
+  "license": "MIT",
+  "keywords": ["erd", "er-diagram", "database", "data-model", "schema", "sql"]
+}

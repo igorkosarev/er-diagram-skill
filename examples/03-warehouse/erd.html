@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Warehouse ERD</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@600&display=swap">
+<style>
+:root {
+  --bg: #f6f7fa; --panel: #ffffff; --fg: #1b2230; --muted: #6a7385; --line: #d5dae4; --row: #eef0f5; --key: #a8480a; --canvas: #fbfcfe;
+  --c0: #2f6fd0; --t0: #e3edfb; --c1: #8a52c9; --t1: #efe6fa; --c2: #0e8f86; --t2: #dcf3f0; --c3: #b07a10; --t3: #f8eed3; --c4: #c8463e; --t4: #fbe6e3;
+  --c5: #4f8a24; --t5: #e7f3db; --c6: #5a6578; --t6: #e8ebf1; --c7: #c0408c; --t7: #fae3f0; --c8: #1783ad; --t8: #dcf0f8; --c9: #8a5a2b; --t9: #f3e7da;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", Inter, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #12151b; --panel: #1b2029; --fg: #e4e8f0; --muted: #96a0b3; --line: #343c4b; --row: #262d39; --key: #f0a060; --canvas: #161a21;
+  --c0: #6ea6f5; --t0: #1d2c45; --c1: #b890ee; --t1: #2c2342; --c2: #4cc7bd; --t2: #16332f; --c3: #dcae4a; --t3: #372d14; --c4: #f08a82; --t4: #3d201e;
+  --c5: #8fca62; --t5: #22331a; --c6: #a3aec2; --t6: #2a303b; --c7: #ee82c0; --t7: #3b1f30; --c8: #5cc4e8; --t8: #173240; --c9: #c9a27c; --t9: #33281d;
+  color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #12151b; --panel: #1b2029; --fg: #e4e8f0; --muted: #96a0b3; --line: #343c4b; --row: #262d39; --key: #f0a060; --canvas: #161a21;
+  --c0: #6ea6f5; --t0: #1d2c45; --c1: #b890ee; --t1: #2c2342; --c2: #4cc7bd; --t2: #16332f; --c3: #dcae4a; --t3: #372d14; --c4: #f08a82; --t4: #3d201e;
+  --c5: #8fca62; --t5: #22331a; --c6: #a3aec2; --t6: #2a303b; --c7: #ee82c0; --t7: #3b1f30; --c8: #5cc4e8; --t8: #173240; --c9: #c9a27c; --t9: #33281d;
+  color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 14px/1.5 var(--sans); padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1500px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+h1 { font: 600 26px/1.2 var(--display); margin: 0; text-wrap: balance; }
+h2 { font: 600 17px/1.3 var(--display); margin: 0 0 10px; }
+p { margin: 0; color: var(--muted); max-width: 70ch; }
+header { display: flex; flex-direction: column; gap: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; font-size: 12.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend svg { flex: none; }
+.legend svg path { fill: none; stroke: var(--fg); stroke-width: 1.3; }
+.legend .lz { fill: var(--bg); stroke: var(--fg); stroke-width: 1.3; }
+.sw { width: 11px; height: 11px; border-radius: 3px; border: 1.5px solid var(--c); background: var(--t); }
+.map { position: relative; background: var(--canvas); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+#vp { height: min(82vh, 1100px); overflow: auto; cursor: grab; touch-action: pan-x pan-y; }
+#vp.drag { cursor: grabbing; user-select: none; }
+#erd { display: block; font-family: var(--mono); font-size: 11px; }
+.tools { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+.tools button { font: 500 12.5px var(--sans); color: var(--fg); background: none; border: 0; border-radius: 5px; padding: 5px 9px; cursor: pointer; }
+.tools button:hover { background: var(--row); }
+.tools button:focus-visible { outline: 2px solid var(--c0); outline-offset: 1px; }
+.tools output { font: 12px var(--mono); color: var(--muted); align-self: center; padding: 0 4px; min-width: 4ch; text-align: right; }
+.c-0 { --c: var(--c0); --t: var(--t0); } .c-1 { --c: var(--c1); --t: var(--t1); } .c-2 { --c: var(--c2); --t: var(--t2); }
+.c-3 { --c: var(--c3); --t: var(--t3); } .c-4 { --c: var(--c4); --t: var(--t4); } .c-5 { --c: var(--c5); --t: var(--t5); }
+.c-6 { --c: var(--c6); --t: var(--t6); } .c-7 { --c: var(--c7); --t: var(--t7); } .c-8 { --c: var(--c8); --t: var(--t8); }
+.c-9 { --c: var(--c9); --t: var(--t9); }
+.grp rect { fill: var(--t); fill-opacity: .38; stroke: var(--c); stroke-opacity: .45; stroke-dasharray: 5 4; }
+.gt { font: 600 14px var(--display); fill: var(--c); paint-order: stroke; stroke: var(--canvas); stroke-width: 5px; stroke-linejoin: round; }
+.box { fill: var(--panel); stroke: var(--c); stroke-width: 1.2; }
+.hd { fill: var(--t); stroke: var(--c); stroke-width: 1.2; }
+.tn { font-weight: 700; font-size: 12px; fill: var(--fg); }
+.fn { fill: var(--fg); } .fn.pk { font-weight: 700; }
+.ft, .fc { fill: var(--muted); } .fk { fill: var(--key); }
+.rl { stroke: var(--row); }
+.ln, .mk { fill: none; stroke: var(--c); stroke-width: 1.35; stroke-linejoin: round; }
+.mk0 { fill: var(--canvas); stroke: var(--c); stroke-width: 1.35; }
+.hit { fill: none; stroke: transparent; stroke-width: 9; }
+.lbl rect { fill: var(--canvas); } .lbl text { font-size: 10px; fill: var(--c); }
+.edge, .lbl, .tbl { transition: opacity .12s; }
+.edge:hover .ln, .edge:hover .mk { stroke-width: 2.6; }
+#erd.focus .edge:not(.on), #erd.focus .lbl:not(.on) { opacity: .1; }
+#erd.focus .tbl:not(.on) { opacity: .35; }
+#erd.focus .edge.on .ln, #erd.focus .edge.on .mk { stroke-width: 2.2; }
+.tbl { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .edge, .lbl, .tbl { transition: none; } }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+td { padding: 7px 0; border-top: 1px solid var(--row); vertical-align: top; }
+td:first-child { font-family: var(--mono); font-size: 12px; white-space: nowrap; padding-right: 18px; color: var(--c0); }
+tr:first-child td { border-top: 0; }
+</style>
+</head><body style="margin:0">
+<div class="wrap">
+  <header>
+    <h1>Warehouse &amp; fulfilment</h1>
+    <p>Redrawn from a Mermaid erDiagram. Cardinalities are copied from the source; groups were proposed by the skill.</p>
+    <div class="legend"><span class="c-0"><i class="sw"></i>Catalog</span><span class="c-1"><i class="sw"></i>Storage</span><span class="c-2"><i class="sw"></i>Purchasing</span><span class="c-3"><i class="sw"></i>Customers</span><span class="c-4"><i class="sw"></i>Sales</span><span class="c-5"><i class="sw"></i>Fulfilment</span></div>
+    <div class="legend"><span><svg width="46" height="14" viewBox="0 0 46 14"><path d="M0,7 H46 M39,2 V12"/></svg>one</span><span><svg width="46" height="14" viewBox="0 0 46 14"><path d="M0,7 H46 M35,7 L46,1 M35,7 L46,13"/></svg>many</span><span><svg width="46" height="14" viewBox="0 0 46 14"><path d="M0,7 H46 M39,2 V12"/><circle class="lz" cx="28" cy="7" r="3.5"/></svg>zero (optional)</span><span><svg width="46" height="14" viewBox="0 0 46 14"><path d="M0,7 H18 A5,5 0 0 1 28,7 H46 M23,0 V14"/></svg>crossing, no connection</span><span>Click a table to keep only its relations. Line colour follows the parent table's group.</span></div>
+  </header>
+  <div class="map">
+    <div id="vp" tabindex="0" aria-label="Diagram: drag to pan, Ctrl + wheel to zoom"><svg id="erd" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 797 1592" width="797" height="1592" role="img" aria-label="Warehouse &amp; fulfilment">
+<g class="grp c-0"><rect x="44" y="10" width="320" height="322" rx="10"/></g>
+<g class="grp c-1"><rect x="188" y="476" width="299" height="435" rx="10"/></g>
+<g class="grp c-2"><rect x="10" y="1081" width="225" height="323" rx="10"/></g>
+<g class="grp c-3"><rect x="504" y="29" width="216" height="303" rx="10"/></g>
+<g class="grp c-4"><rect x="531" y="521.2" width="244.33333333333331" height="322" rx="10"/></g>
+<g class="grp c-5"><rect x="339" y="1081" width="424" height="501" rx="10"/></g>
+<g class="edges">
+<g class="edge c-0" data-a="SUPPLIER" data-b="PRODUCT"><title>SUPPLIER → PRODUCT.supplier_id</title><path class="hit" d="M156.5,135 L156.5,145 L179,145 L179,189"/><path class="ln" d="M156.5,135 L156.5,145 L179,145 L179,189"/><path class="mk" d="M151.5,142 L161.5,142 M179,178 L185,189 M179,178 L173,189"/><circle class="mk0" cx="179" cy="170.5" r="3.5"/></g>
+<g class="edge c-0" data-a="CATEGORY" data-b="PRODUCT"><title>CATEGORY → PRODUCT.category_id</title><path class="hit" d="M285,135 L285,179 L235.5,179 L235.5,189"/><path class="ln" d="M285,135 L285,179 L235.5,179 L235.5,189"/><path class="mk" d="M280,142 L290,142 M235.5,178 L241.5,189 M235.5,178 L229.5,189"/><circle class="mk0" cx="235.5" cy="170.5" r="3.5"/></g>
+<g class="edge c-0" data-a="PRODUCT" data-b="STOCK_LEVEL"><title>PRODUCT → STOCK_LEVEL.product_id</title><path class="hit" d="M207.5,314 L207.5,441 L260,441 L260,806"/><path class="ln" d="M207.5,314 L207.5,441 L260,441 L260,806"/><path class="mk" d="M202.5,321 L212.5,321 M260,795 L266,806 M260,795 L254,806"/><circle class="mk0" cx="260" cy="787.5" r="3.5"/></g>
+<g class="edge c-1" data-a="WAREHOUSE" data-b="BIN"><title>WAREHOUSE → BIN.warehouse_id</title><path class="hit" d="M359,601 L359,665"/><path class="ln" d="M359,601 L359,665"/><path class="mk" d="M354,608 L364,608 M359,654 L365,665 M359,654 L353,665 M364,649 L354,649"/></g>
+<g class="edge c-1" data-a="BIN" data-b="STOCK_LEVEL"><title>BIN → STOCK_LEVEL.bin_id</title><path class="hit" d="M329.5,752 L329.5,796 L314,796 L314,806"/><path class="ln" d="M329.5,752 L329.5,796 L314,796 L314,806"/><path class="mk" d="M324.5,759 L334.5,759 M314,795 L320,806 M314,795 L308,806"/><circle class="mk0" cx="314" cy="787.5" r="3.5"/></g>
+<g class="edge c-0" data-a="SUPPLIER" data-b="PURCHASE_ORDER"><title>SUPPLIER → PURCHASE_ORDER.supplier_id</title><path class="hit" d="M109.5,135 L109.5,367 L82,367 L82,1139"/><path class="ln" d="M109.5,135 L109.5,367 L82,367 L82,1139"/><path class="mk" d="M104.5,142 L114.5,142 M82,1128 L88,1139 M82,1128 L76,1139"/><circle class="mk0" cx="82" cy="1120.5" r="3.5"/></g>
+<g class="edge c-2" data-a="PURCHASE_ORDER" data-b="PO_LINE"><title>PURCHASE_ORDER → PO_LINE.po_id</title><path class="hit" d="M109,1245 L109,1299"/><path class="ln" d="M109,1245 L109,1299"/><path class="mk" d="M104,1252 L114,1252 M109,1288 L115,1299 M109,1288 L103,1299 M114,1283 L104,1283"/></g>
+<g class="edge c-0" data-a="PRODUCT" data-b="PO_LINE"><title>PRODUCT → PO_LINE.product_id</title><path class="hit" d="M165,314 L165,1020 L200,1020 L200,1289 L163,1289 L163,1299"/><path class="ln" d="M165,314 L165,1020 L200,1020 L200,1289 L163,1289 L163,1299"/><path class="mk" d="M160,321 L170,321 M163,1288 L169,1299 M163,1288 L157,1299"/><circle class="mk0" cx="163" cy="1280.5" r="3.5"/></g>
+<g class="edge c-1" data-a="WAREHOUSE" data-b="PURCHASE_ORDER"><title>WAREHOUSE → PURCHASE_ORDER.warehouse_id</title><path class="hit" d="M389.5,601 L389.5,621 L457,621 L457,946 L436,946 L436,1020 L361,1020 A5,5 0 0 0 351,1020 L210,1020 L210,1129 L205,1129 A5,5 0 0 0 195,1129 L136,1129 L136,1139"/><path class="ln" d="M389.5,601 L389.5,621 L457,621 L457,946 L436,946 L436,1020 L361,1020 A5,5 0 0 0 351,1020 L210,1020 L210,1129 L205,1129 A5,5 0 0 0 195,1129 L136,1129 L136,1139"/><path class="mk" d="M384.5,608 L394.5,608 M136,1128 L142,1139 M136,1128 L130,1139"/><circle class="mk0" cx="136" cy="1120.5" r="3.5"/></g>
+<g class="edge c-3" data-a="CUSTOMER" data-b="SALES_ORDER"><title>CUSTOMER → SALES_ORDER.customer_id</title><path class="hit" d="M649.5,154 L649.5,164 L701,164 L701,559"/><path class="ln" d="M649.5,154 L649.5,164 L701,164 L701,559"/><path class="mk" d="M644.5,161 L654.5,161 M701,548 L707,559 M701,548 L695,559"/><circle class="mk0" cx="701" cy="540.5" r="3.5"/></g>
+<g class="edge c-3" data-a="CUSTOMER" data-b="ADDRESS"><title>CUSTOMER → ADDRESS.customer_id</title><path class="hit" d="M606.5,154 L606.5,208"/><path class="ln" d="M606.5,154 L606.5,208"/><path class="mk" d="M601.5,161 L611.5,161 M606.5,197 L612.5,208 M606.5,197 L600.5,208"/><circle class="mk0" cx="606.5" cy="189.5" r="3.5"/></g>
+<g class="edge c-3" data-a="ADDRESS" data-b="SALES_ORDER"><title>ADDRESS → SALES_ORDER.address_id</title><path class="hit" d="M606.5,314 L606.5,441 L645,441 L645,559"/><path class="ln" d="M606.5,314 L606.5,441 L645,441 L645,559"/><path class="mk" d="M601.5,321 L611.5,321 M645,548 L651,559 M645,548 L639,559"/><circle class="mk0" cx="645" cy="540.5" r="3.5"/></g>
+<g class="edge c-4" data-a="SALES_ORDER" data-b="SO_LINE"><title>SALES_ORDER → SO_LINE.order_id</title><path class="hit" d="M644.5,665 L644.5,719"/><path class="ln" d="M644.5,665 L644.5,719"/><path class="mk" d="M639.5,672 L649.5,672 M644.5,708 L650.5,719 M644.5,708 L638.5,719 M649.5,703 L639.5,703"/></g>
+<g class="edge c-0" data-a="PRODUCT" data-b="SO_LINE"><title>PRODUCT → SO_LINE.product_id</title><path class="hit" d="M249.5,314 L249.5,367 L574,367 L574,709 L596.5,709 L596.5,719"/><path class="ln" d="M249.5,314 L249.5,367 L574,367 L574,709 L596.5,709 L596.5,719"/><path class="mk" d="M244.5,321 L254.5,321 M596.5,708 L602.5,719 M596.5,708 L590.5,719"/><circle class="mk0" cx="596.5" cy="700.5" r="3.5"/></g>
+<g class="edge c-4" data-a="SALES_ORDER" data-b="SHIPMENT"><title>SALES_ORDER → SHIPMENT.order_id</title><path class="hit" d="M701,665 L701,1298"/><path class="ln" d="M701,665 L701,1298"/><path class="mk" d="M696,672 L706,672 M701,1287 L707,1298 M701,1287 L695,1298"/><circle class="mk0" cx="701" cy="1279.5" r="3.5"/></g>
+<g class="edge c-1" data-a="WAREHOUSE" data-b="SHIPMENT"><title>WAREHOUSE → SHIPMENT.warehouse_id</title><path class="hit" d="M420,601 L420,611 L468,611 L468,946 L535,946 L535,1046 L684,1046 L684,1288 L657,1288 L657,1298"/><path class="ln" d="M420,601 L420,611 L468,611 L468,946 L535,946 L535,1046 L684,1046 L684,1288 L657,1288 L657,1298"/><path class="mk" d="M415,608 L425,608 M657,1287 L663,1298 M657,1287 L651,1298"/><circle class="mk0" cx="657" cy="1279.5" r="3.5"/></g>
+<g class="edge c-5" data-a="CARRIER" data-b="SHIPMENT"><title>CARRIER → SHIPMENT.carrier_id</title><path class="hit" d="M613,1244 L613,1298"/><path class="ln" d="M613,1244 L613,1298"/><path class="mk" d="M608,1251 L618,1251 M613,1287 L619,1298 M613,1287 L607,1298"/><circle class="mk0" cx="613" cy="1279.5" r="3.5"/></g>
+<g class="edge c-5" data-a="SHIPMENT" data-b="PARCEL"><title>SHIPMENT → PARCEL.shipment_id</title><path class="hit" d="M657,1423 L657,1477"/><path class="ln" d="M657,1423 L657,1477"/><path class="mk" d="M652,1430 L662,1430 M657,1466 L663,1477 M657,1466 L651,1477 M662,1461 L652,1461"/></g>
+<g class="edge c-1" data-a="BIN" data-b="PICK_TASK"><title>BIN → PICK_TASK.bin_id</title><path class="hit" d="M388.5,752 L388.5,946 L356,946 L356,1046 L410,1046 A5,5 0 0 1 420,1046 L474,1046 L474,1119"/><path class="ln" d="M388.5,752 L388.5,946 L356,946 L356,1046 L410,1046 A5,5 0 0 1 420,1046 L474,1046 L474,1119"/><path class="mk" d="M383.5,759 L393.5,759 M474,1108 L480,1119 M474,1108 L468,1119"/><circle class="mk0" cx="474" cy="1100.5" r="3.5"/></g>
+<g class="edge c-4" data-a="SO_LINE" data-b="PICK_TASK"><title>SO_LINE → PICK_TASK.so_line_id</title><path class="hit" d="M620,825 L620,1033 L540,1033 A5,5 0 0 0 530,1033 L415,1033 L415,1119"/><path class="ln" d="M620,825 L620,1033 L540,1033 A5,5 0 0 0 530,1033 L415,1033 L415,1119"/><path class="mk" d="M615,832 L625,832 M415,1108 L421,1119 M415,1108 L409,1119"/><circle class="mk0" cx="415" cy="1100.5" r="3.5"/></g>
+</g>
+<g class="tbl c-0" data-t="SUPPLIER"><rect class="box" x="62" y="48" width="142" height="87" rx="5"/><path class="hd" d="M62,74 v-21 a5,5 0 0 1 5,-5 h132 a5,5 0 0 1 5,5 v21 z"/><text class="tn" x="71" y="65.5">SUPPLIER</text><text class="fn pk" x="71" y="88.5">id</text><text class="ft" x="129.55" y="88.5">int</text><text class="fk" x="181.45000000000002" y="88.5">PK</text><text class="fn" x="71" y="107.5">name</text><text class="ft" x="129.55" y="107.5">string</text><line class="rl" x1="62" y1="93" x2="204" y2="93"/><text class="fn" x="71" y="126.5">country</text><text class="ft" x="129.55" y="126.5">string</text><line class="rl" x1="62" y1="112" x2="204" y2="112"/></g>
+<g class="tbl c-0" data-t="CATEGORY"><rect class="box" x="224" y="67" width="122" height="68" rx="5"/><path class="hd" d="M224,93 v-21 a5,5 0 0 1 5,-5 h112 a5,5 0 0 1 5,5 v21 z"/><text class="tn" x="233" y="84.5">CATEGORY</text><text class="fn pk" x="233" y="107.5">id</text><text class="ft" x="271.6" y="107.5">int</text><text class="fk" x="323.5" y="107.5">PK</text><text class="fn" x="233" y="126.5">name</text><text class="ft" x="271.6" y="126.5">string</text><line class="rl" x1="224" y1="112" x2="346" y2="112"/></g>
+<g class="tbl c-0" data-t="PRODUCT"><rect class="box" x="122.8" y="189" width="169" height="125" rx="5"/><path class="hd" d="M122.8,215 v-21 a5,5 0 0 1 5,-5 h159 a5,5 0 0 1 5,5 v21 z"/><text class="tn" x="131.8" y="206.5">PRODUCT</text><text class="fn pk" x="131.8" y="229.5">id</text><text class="ft" x="216.95000000000002" y="229.5">int</text><text class="fk" x="268.85" y="229.5">PK</text><text class="fn" x="131.8" y="248.5">sku</text><text class="ft" x="216.95000000000002" y="248.5">string</text><text class="fk" x="268.85" y="248.5">UK</text><line class="rl" x1="122.8" y1="234" x2="291.8" y2="234"/><text class="fn" x="131.8" y="267.5">name</text><text class="ft" x="216.95000000000002" y="267.5">string</text><line class="rl" x1="122.8" y1="253" x2="291.8" y2="253"/><text class="fn" x="131.8" y="286.5">supplier_id</text><text class="ft" x="216.95000000000002" y="286.5">int</text><text class="fk" x="268.85" y="286.5">FK</text><line class="rl" x1="122.8" y1="272" x2="291.8" y2="272"/><text class="fn" x="131.8" y="305.5">category_id</text><text class="ft" x="216.95000000000002" y="305.5">int</text><text class="fk" x="268.85" y="305.5">FK</text><line class="rl" x1="122.8" y1="291" x2="291.8" y2="291"/></g>
+<g class="tbl c-1" data-t="WAREHOUSE"><rect class="box" x="328.5" y="514" width="122" height="87" rx="5"/><path class="hd" d="M328.5,540 v-21 a5,5 0 0 1 5,-5 h112 a5,5 0 0 1 5,5 v21 z"/><text class="tn" x="337.5" y="531.5">WAREHOUSE</text><text class="fn pk" x="337.5" y="554.5">id</text><text class="ft" x="376.1" y="554.5">int</text><text class="fk" x="428" y="554.5">PK</text><text class="fn" x="337.5" y="573.5">code</text><text class="ft" x="376.1" y="573.5">string</text><text class="fk" x="428" y="573.5">UK</text><line class="rl" x1="328.5" y1="559" x2="450.5" y2="559"/><text class="fn" x="337.5" y="592.5">city</text><text class="ft" x="376.1" y="592.5">string</text><line class="rl" x1="328.5" y1="578" x2="450.5" y2="578"/></g>
+<g class="tbl c-1" data-t="BIN"><rect class="box" x="271" y="665" width="176" height="87" rx="5"/><path class="hd" d="M271,691 v-21 a5,5 0 0 1 5,-5 h166 a5,5 0 0 1 5,5 v21 z"/><text class="tn" x="280" y="682.5">BIN</text><text class="fn pk" x="280" y="705.5">id</text><text class="ft" x="371.8" y="705.5">int</text><text class="fk" x="423.70000000000005" y="705.5">PK</text><text class="fn" x="280" y="724.5">warehouse_id</text><text class="ft" x="371.8" y="724.5">int</text><text class="fk" x="423.70000000000005" y="724.5">FK</text><line class="rl" x1="271" y1="710" x2="447" y2="710"/><text class="fn" x="280" y="743.5">code</text><text class="ft" x="371.8" y="743.5">string</text><line class="rl" x1="271" y1="729" x2="447" y2="729"/></g>
+<g class="tbl c-1" data-t="STOCK_LEVEL"><rect class="box" x="206" y="806" width="162" height="87" rx="5"/><path class="hd" d="M206,832 v-21 a5,5 0 0 1 5,-5 h152 a5,5 0 0 1 5,5 v21 z"/><text class="tn" x="215" y="823.5">STOCK_LEVEL</text><text class="fn pk" x="215" y="846.5">product_id</text><text class="ft" x="293.5" y="846.5">int</text><text class="fk" x="325.45" y="846.5">PK,FK</text><text class="fn pk" x="215" y="865.5">bin_id</text><text class="ft" x="293.5" y="865.5">int</text><text class="fk" x="325.45" y="865.5">PK,FK</text><line class="rl" x1="206" y1="851" x2="368" y2="851"/><text class="fn" x="215" y="884.5">qty</text><text class="ft" x="293.5" y="884.5">int</text><line class="rl" x1="206" y1="870" x2="368" y2="870"/></g>
+<g class="tbl c-2" data-t="PURCHASE_ORDER"><rect class="box" x="28" y="1139" width="162" height="106" rx="5"/><path class="hd" d="M28,1165 v-21 a5,5 0 0 1 5,-5 h152 a5,5 0 0 1 5,5 v21 z"/><text class="tn" x="37" y="1156.5">PURCHASE_ORDER</text><text class="fn pk" x="37" y="1179.5">id</text><text class="ft" x="128.8" y="1179.5">int</text><text class="fk" x="167.4" y="1179.5">PK</text><text class="fn" x="37" y="1198.5">supplier_id</text><text class="ft" x="128.8" y="1198.5">int</text><text class="fk" x="167.4" y="1198.5">FK</text><line class="rl" x1="28" y1="1184" x2="190" y2="1184"/><text class="fn" x="37" y="1217.5">warehouse_id</text><text class="ft" x="128.8" y="1217.5">int</text><text class="fk" x="167.4" y="1217.5">FK</text><line class="rl" x1="28" y1="1203" x2="190" y2="1203"/><text class="fn" x="37" y="1236.5">expected_on</text><text class="ft" x="128.8" y="1236.5">date</text><line class="rl" x1="28" y1="1222" x2="190" y2="1222"/></g>
+<g class="tbl c-2" data-t="PO_LINE"><rect class="box" x="55" y="1299" width="162" height="87" rx="5"/><path class="hd" d="M55,1325 v-21 a5,5 0 0 1 5,-5 h152 a5,5 0 0 1 5,5 v21 z"/><text class="tn" x="64" y="1316.5">PO_LINE</text><text class="fn pk" x="64" y="1339.5">po_id</text><text class="ft" x="142.5" y="1339.5">int</text><text class="fk" x="174.45" y="1339.5">PK,FK</text><text class="fn pk" x="64" y="1358.5">product_id</text><text class="ft" x="142.5" y="1358.5">int</text><text class="fk" x="174.45" y="1358.5">PK,FK</text><line class="rl" x1="55" y1="1344" x2="217" y2="1344"/><text class="fn" x="64" y="1377.5">qty</text><text class="ft" x="142.5" y="1377.5">int</text><line class="rl" x1="55" y1="1363" x2="217" y2="1363"/></g>
+<g class="tbl c-3" data-t="CUSTOMER"><rect class="box" x="563.5" y="67" width="129" height="87" rx="5"/><path class="hd" d="M563.5,93 v-21 a5,5 0 0 1 5,-5 h119 a5,5 0 0 1 5,5 v21 z"/><text class="tn" x="572.5" y="84.5">CUSTOMER</text><text class="fn pk" x="572.5" y="107.5">id</text><text class="ft" x="617.75" y="107.5">int</text><text class="fk" x="669.65" y="107.5">PK</text><text class="fn" x="572.5" y="126.5">name</text><text class="ft" x="617.75" y="126.5">string</text><line class="rl" x1="563.5" y1="112" x2="692.5" y2="112"/><text class="fn" x="572.5" y="145.5">email</text><text class="ft" x="617.75" y="145.5">string</text><text class="fk" x="669.65" y="145.5">UK</text><line class="rl" x1="563.5" y1="131" x2="692.5" y2="131"/></g>
+<g class="tbl c-3" data-t="ADDRESS"><rect class="box" x="522" y="208" width="169" height="106" rx="5"/><path class="hd" d="M522,234 v-21 a5,5 0 0 1 5,-5 h159 a5,5 0 0 1 5,5 v21 z"/><text class="tn" x="531" y="225.5">ADDRESS</text><text class="fn pk" x="531" y="248.5">id</text><text class="ft" x="616.15" y="248.5">int</text><text class="fk" x="668.05" y="248.5">PK</text><text class="fn" x="531" y="267.5">customer_id</text><text class="ft" x="616.15" y="267.5">int</text><text class="fk" x="668.05" y="267.5">FK</text><line class="rl" x1="522" y1="253" x2="691" y2="253"/><text class="fn" x="531" y="286.5">line1</text><text class="ft" x="616.15" y="286.5">string</text><line class="rl" x1="522" y1="272" x2="691" y2="272"/><text class="fn" x="531" y="305.5">city</text><text class="ft" x="616.15" y="305.5">string</text><line class="rl" x1="522" y1="291" x2="691" y2="291"/></g>
+<g class="tbl c-4" data-t="SALES_ORDER"><rect class="box" x="588.3333333333334" y="559.2" width="169" height="106" rx="5"/><path class="hd" d="M588.3333333333334,585.2 v-21 a5,5 0 0 1 5,-5 h159 a5,5 0 0 1 5,5 v21 z"/><text class="tn" x="597.3333333333334" y="576.7">SALES_ORDER</text><text class="fn pk" x="597.3333333333334" y="599.7">id</text><text class="ft" x="682.4833333333333" y="599.7">int</text><text class="fk" x="734.3833333333333" y="599.7">PK</text><text class="fn" x="597.3333333333334" y="618.7">customer_id</text><text class="ft" x="682.4833333333333" y="618.7">int</text><text class="fk" x="734.3833333333333" y="618.7">FK</text><line class="rl" x1="588.3333333333334" y1="604.2" x2="757.3333333333334" y2="604.2"/><text class="fn" x="597.3333333333334" y="637.7">address_id</text><text class="ft" x="682.4833333333333" y="637.7">int</text><text class="fk" x="734.3833333333333" y="637.7">FK</text><line class="rl" x1="588.3333333333334" y1="623.2" x2="757.3333333333334" y2="623.2"/><text class="fn" x="597.3333333333334" y="656.7">status</text><text class="ft" x="682.4833333333333" y="656.7">string</text><line class="rl" x1="588.3333333333334" y1="642.2" x2="757.3333333333334" y2="642.2"/></g>
+<g class="tbl c-4" data-t="SO_LINE"><rect class="box" x="549" y="719.2" width="142" height="106" rx="5"/><path class="hd" d="M549,745.2 v-21 a5,5 0 0 1 5,-5 h132 a5,5 0 0 1 5,5 v21 z"/><text class="tn" x="558" y="736.7">SO_LINE</text><text class="fn pk" x="558" y="759.7">id</text><text class="ft" x="636.5" y="759.7">int</text><text class="fk" x="668.45" y="759.7">PK</text><text class="fn" x="558" y="778.7">order_id</text><text class="ft" x="636.5" y="778.7">int</text><text class="fk" x="668.45" y="778.7">FK</text><line class="rl" x1="549" y1="764.2" x2="691" y2="764.2"/><text class="fn" x="558" y="797.7">product_id</text><text class="ft" x="636.5" y="797.7">int</text><text class="fk" x="668.45" y="797.7">FK</text><line class="rl" x1="549" y1="783.2" x2="691" y2="783.2"/><text class="fn" x="558" y="816.7">qty</text><text class="ft" x="636.5" y="816.7">int</text><line class="rl" x1="549" y1="802.2" x2="691" y2="802.2"/></g>
+<g class="tbl c-5" data-t="PICK_TASK"><rect class="box" x="357" y="1119" width="175" height="125" rx="5"/><path class="hd" d="M357,1145 v-21 a5,5 0 0 1 5,-5 h165 a5,5 0 0 1 5,5 v21 z"/><text class="tn" x="366" y="1136.5">PICK_TASK</text><text class="fn pk" x="366" y="1159.5">id</text><text class="ft" x="444.5" y="1159.5">int</text><text class="fk" x="509.7" y="1159.5">PK</text><text class="fn" x="366" y="1178.5">so_line_id</text><text class="ft" x="444.5" y="1178.5">int</text><text class="fk" x="509.7" y="1178.5">FK</text><line class="rl" x1="357" y1="1164" x2="532" y2="1164"/><text class="fn" x="366" y="1197.5">bin_id</text><text class="ft" x="444.5" y="1197.5">int</text><text class="fk" x="509.7" y="1197.5">FK</text><line class="rl" x1="357" y1="1183" x2="532" y2="1183"/><text class="fn" x="366" y="1216.5">qty</text><text class="ft" x="444.5" y="1216.5">int</text><line class="rl" x1="357" y1="1202" x2="532" y2="1202"/><text class="fn" x="366" y="1235.5">done_at</text><text class="ft" x="444.5" y="1235.5">datetime</text><line class="rl" x1="357" y1="1221" x2="532" y2="1221"/></g>
+<g class="tbl c-5" data-t="CARRIER"><rect class="box" x="552" y="1176" width="122" height="68" rx="5"/><path class="hd" d="M552,1202 v-21 a5,5 0 0 1 5,-5 h112 a5,5 0 0 1 5,5 v21 z"/><text class="tn" x="561" y="1193.5">CARRIER</text><text class="fn pk" x="561" y="1216.5">id</text><text class="ft" x="599.6" y="1216.5">int</text><text class="fk" x="651.5" y="1216.5">PK</text><text class="fn" x="561" y="1235.5">name</text><text class="ft" x="599.6" y="1235.5">string</text><line class="rl" x1="552" y1="1221" x2="674" y2="1221"/></g>
+<g class="tbl c-5" data-t="SHIPMENT"><rect class="box" x="569" y="1298" width="176" height="125" rx="5"/><path class="hd" d="M569,1324 v-21 a5,5 0 0 1 5,-5 h166 a5,5 0 0 1 5,5 v21 z"/><text class="tn" x="578" y="1315.5">SHIPMENT</text><text class="fn pk" x="578" y="1338.5">id</text><text class="ft" x="669.8" y="1338.5">int</text><text class="fk" x="721.6999999999999" y="1338.5">PK</text><text class="fn" x="578" y="1357.5">order_id</text><text class="ft" x="669.8" y="1357.5">int</text><text class="fk" x="721.6999999999999" y="1357.5">FK</text><line class="rl" x1="569" y1="1343" x2="745" y2="1343"/><text class="fn" x="578" y="1376.5">warehouse_id</text><text class="ft" x="669.8" y="1376.5">int</text><text class="fk" x="721.6999999999999" y="1376.5">FK</text><line class="rl" x1="569" y1="1362" x2="745" y2="1362"/><text class="fn" x="578" y="1395.5">carrier_id</text><text class="ft" x="669.8" y="1395.5">int</text><text class="fk" x="721.6999999999999" y="1395.5">FK</text><line class="rl" x1="569" y1="1381" x2="745" y2="1381"/><text class="fn" x="578" y="1414.5">tracking_no</text><text class="ft" x="669.8" y="1414.5">string</text><line class="rl" x1="569" y1="1400" x2="745" y2="1400"/></g>
+<g class="tbl c-5" data-t="PARCEL"><rect class="box" x="569" y="1477" width="176" height="87" rx="5"/><path class="hd" d="M569,1503 v-21 a5,5 0 0 1 5,-5 h166 a5,5 0 0 1 5,5 v21 z"/><text class="tn" x="578" y="1494.5">PARCEL</text><text class="fn pk" x="578" y="1517.5">id</text><text class="ft" x="663.15" y="1517.5">int</text><text class="fk" x="721.6999999999999" y="1517.5">PK</text><text class="fn" x="578" y="1536.5">shipment_id</text><text class="ft" x="663.15" y="1536.5">int</text><text class="fk" x="721.6999999999999" y="1536.5">FK</text><line class="rl" x1="569" y1="1522" x2="745" y2="1522"/><text class="fn" x="578" y="1555.5">weight_kg</text><text class="ft" x="663.15" y="1555.5">decimal</text><line class="rl" x1="569" y1="1541" x2="745" y2="1541"/></g>
+<g class="labels">
+<g class="lbl c-0" data-a="SUPPLIER" data-b="PRODUCT"><rect x="120.33333333333333" y="155" width="56.8" height="14" rx="3"/><text x="148.73333333333332" y="165.5" text-anchor="middle">supplies</text></g>
+<g class="lbl c-0" data-a="CATEGORY" data-b="PRODUCT"><rect x="238.4" y="155" width="44.599999999999994" height="14" rx="3"/><text x="260.7" y="165.5" text-anchor="middle">groups</text></g>
+<g class="lbl c-0" data-a="PRODUCT" data-b="STOCK_LEVEL"><rect x="211" y="397" width="69" height="14" rx="3"/><text x="245.5" y="407.5" text-anchor="middle">stocked as</text></g>
+<g class="lbl c-1" data-a="WAREHOUSE" data-b="BIN"><rect x="330.7" y="631" width="26.299999999999997" height="14" rx="3"/><text x="343.84999999999997" y="641.5" text-anchor="middle">has</text></g>
+<g class="lbl c-1" data-a="BIN" data-b="STOCK_LEVEL"><rect x="289.16666666666663" y="772" width="38.5" height="14" rx="3"/><text x="308.41666666666663" y="782.5" text-anchor="middle">holds</text></g>
+<g class="lbl c-0" data-a="SUPPLIER" data-b="PURCHASE_ORDER"><rect x="86" y="686.5" width="56.8" height="14" rx="3"/><text x="114.4" y="697" text-anchor="middle">receives</text></g>
+<g class="lbl c-2" data-a="PURCHASE_ORDER" data-b="PO_LINE"><rect x="50.2" y="1265" width="56.8" height="14" rx="3"/><text x="78.6" y="1275.5" text-anchor="middle">contains</text></g>
+<g class="lbl c-1" data-a="WAREHOUSE" data-b="PURCHASE_ORDER"><rect x="440" y="976" width="81.19999999999999" height="14" rx="3"/><text x="480.6" y="986.5" text-anchor="middle">delivered to</text></g>
+<g class="lbl c-3" data-a="CUSTOMER" data-b="SALES_ORDER"><rect x="705" y="397" width="44.599999999999994" height="14" rx="3"/><text x="727.3" y="407.5" text-anchor="middle">places</text></g>
+<g class="lbl c-3" data-a="CUSTOMER" data-b="ADDRESS"><rect x="578.2" y="174" width="26.299999999999997" height="14" rx="3"/><text x="591.35" y="184.5" text-anchor="middle">has</text></g>
+<g class="lbl c-3" data-a="ADDRESS" data-b="SALES_ORDER"><rect x="611" y="397" width="56.8" height="14" rx="3"/><text x="639.4" y="407.5" text-anchor="middle">ships to</text></g>
+<g class="lbl c-4" data-a="SALES_ORDER" data-b="SO_LINE"><rect x="584.8666666666667" y="685.2" width="56.8" height="14" rx="3"/><text x="613.2666666666667" y="695.7" text-anchor="middle">contains</text></g>
+<g class="lbl c-4" data-a="SALES_ORDER" data-b="SHIPMENT"><rect x="705" y="976" width="81.19999999999999" height="14" rx="3"/><text x="745.6" y="986.5" text-anchor="middle">fulfilled by</text></g>
+<g class="lbl c-1" data-a="WAREHOUSE" data-b="SHIPMENT"><rect x="539" y="976" width="69" height="14" rx="3"/><text x="573.5" y="986.5" text-anchor="middle">ships from</text></g>
+<g class="lbl c-5" data-a="CARRIER" data-b="SHIPMENT"><rect x="560.3" y="1264" width="50.699999999999996" height="14" rx="3"/><text x="585.65" y="1274.5" text-anchor="middle">carries</text></g>
+<g class="lbl c-5" data-a="SHIPMENT" data-b="PARCEL"><rect x="616.5" y="1443" width="38.5" height="14" rx="3"/><text x="635.75" y="1453.5" text-anchor="middle">packs</text></g>
+<g class="lbl c-1" data-a="BIN" data-b="PICK_TASK"><rect x="360" y="976" width="62.9" height="14" rx="3"/><text x="391.45" y="986.5" text-anchor="middle">pick from</text></g>
+<g class="lbl c-4" data-a="SO_LINE" data-b="PICK_TASK"><rect x="625" y="976" width="62.9" height="14" rx="3"/><text x="656.45" y="986.5" text-anchor="middle">picked by</text></g>
+</g>
+<text class="gt c-0" x="60" y="35">Catalog</text>
+<text class="gt c-1" x="204" y="501">Storage</text>
+<text class="gt c-2" x="26" y="1106">Purchasing</text>
+<text class="gt c-3" x="520" y="54">Customers</text>
+<text class="gt c-4" x="547" y="546.2">Sales</text>
+<text class="gt c-5" x="355" y="1106">Fulfilment</text>
+</svg></div>
+    <div class="tools">
+      <button id="zo" type="button" aria-label="Zoom out">−</button>
+      <output id="zv">100%</output>
+      <button id="zi" type="button" aria-label="Zoom in">+</button>
+      <button id="zf" type="button">Fit</button>
+      <button id="z1" type="button">100%</button>
+    </div>
+  </div>
+  <div class="cols"><section class="card"><h2>Tables without relations</h2><table><tr><td>AUDIT_LOG</td><td>id, entity, action, at</td></tr><tr><td>SETTINGS</td><td>key, value</td></tr><tr><td>EXCHANGE_RATE</td><td>currency, rate</td></tr></table></section></div>
+</div>
+<script>
+(function () {
+  var svg = document.getElementById('erd'), vp = document.getElementById('vp'), zv = document.getElementById('zv');
+  var W = +svg.getAttribute('width'), H = +svg.getAttribute('height'), z = 1;
+  function fit() { return Math.min(1, (vp.clientWidth - 2) / W); }
+  function setZ(n, cx, cy) {
+    n = Math.max(0.2, Math.min(2.5, n));
+    if (cx == null) { cx = vp.clientWidth / 2; cy = vp.clientHeight / 2; }
+    var px = (vp.scrollLeft + cx) / z, py = (vp.scrollTop + cy) / z;
+    z = n; svg.setAttribute('width', W * z); svg.setAttribute('height', H * z);
+    vp.scrollLeft = px * z - cx; vp.scrollTop = py * z - cy;
+    zv.textContent = Math.round(z * 100) + '%';
+  }
+  document.getElementById('zi').onclick = function () { setZ(z * 1.2); };
+  document.getElementById('zo').onclick = function () { setZ(z / 1.2); };
+  document.getElementById('zf').onclick = function () { setZ(fit()); };
+  document.getElementById('z1').onclick = function () { setZ(1); };
+  vp.addEventListener('wheel', function (e) {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault(); var r = vp.getBoundingClientRect();
+    setZ(z * (e.deltaY < 0 ? 1.1 : 1 / 1.1), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  var d = null, moved = false;
+  vp.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button) return; d = { x: e.clientX, y: e.clientY, l: vp.scrollLeft, t: vp.scrollTop }; moved = false; });
+  window.addEventListener('pointermove', function (e) {
+    if (!d) return; var dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) { moved = true; vp.classList.add('drag'); }
+    vp.scrollLeft = d.l - dx; vp.scrollTop = d.t - dy;
+  });
+  window.addEventListener('pointerup', function () { d = null; vp.classList.remove('drag'); });
+  var cur = null;
+  function focus(t) {
+    cur = t; svg.classList.toggle('focus', !!t);
+    var keep = {}; if (t) keep[t] = 1;
+    svg.querySelectorAll('.edge, .lbl').forEach(function (g) {
+      var on = t && (g.dataset.a === t || g.dataset.b === t);
+      g.classList.toggle('on', !!on); if (on) { keep[g.dataset.a] = 1; keep[g.dataset.b] = 1; }
+    });
+    svg.querySelectorAll('.tbl').forEach(function (g) { g.classList.toggle('on', !!keep[g.dataset.t]); });
+  }
+  svg.addEventListener('click', function (e) {
+    if (moved) return; var g = e.target.closest('.tbl');
+    focus(g && g.dataset.t !== cur ? g.dataset.t : null);
+  });
+  setZ(Math.max(fit(), 0.62)); vp.scrollLeft = (W * z - vp.clientWidth) / 2; vp.scrollTop = 0;
+})();
+</script>
+</body></html>

@@ -1,0 +1,52 @@
+{
+  "pageTitle": "Sales CRM ERD",
+  "title": "Sales CRM data model",
+  "lang": "en",
+  "direction": "DOWN",
+  "groups": [
+    { "title": "Team", "tables": {
+      "teams": ["uuid id PK", "string name", "uuid lead_id FK"],
+      "users": ["uuid id PK", "string email UK", "string full_name", "enum role | sales | lead | admin", "uuid team_id FK"]
+    }},
+    { "title": "Customers", "tables": {
+      "accounts": ["uuid id PK", "string name", "string industry", "uuid owner_id FK"],
+      "contacts": ["uuid id PK", "uuid account_id FK", "string full_name", "string email", "string phone"],
+      "tags": ["uuid id PK", "string name UK"],
+      "account_tags": ["uuid account_id PK,FK", "uuid tag_id PK,FK"],
+      "leads": ["uuid id PK", "string source", "enum status | new | qualified | lost | converted", "uuid owner_id FK", "uuid converted_contact_id FK"]
+    }},
+    { "title": "Sales", "tables": {
+      "pipelines": ["uuid id PK", "string name"],
+      "pipeline_stages": ["uuid id PK", "uuid pipeline_id FK", "string name", "int position"],
+      "products": ["uuid id PK", "string sku UK", "string name", "decimal price"],
+      "deals": ["uuid id PK", "uuid account_id FK", "uuid contact_id FK", "uuid owner_id FK", "uuid stage_id FK", "decimal amount", "date close_date"],
+      "deal_items": ["uuid deal_id PK,FK", "uuid product_id PK,FK", "int qty", "decimal price"]
+    }},
+    { "title": "Activity", "tables": {
+      "activities": ["uuid id PK", "enum type | call | meeting | email", "uuid user_id FK", "uuid contact_id FK", "uuid deal_id FK", "datetime due_at", "datetime done_at"],
+      "notes": ["uuid id PK", "uuid deal_id FK", "uuid author_id FK", "text body"]
+    }}
+  ],
+  "relations": [
+    ["teams", "users", "team_id", "members"],
+    ["users", "teams", "lead_id", "leads"],
+    ["users", "accounts", "owner_id", "owns"],
+    ["accounts", "contacts", "account_id", "contacts"],
+    ["accounts", "account_tags", "account_id", ""],
+    ["tags", "account_tags", "tag_id", ""],
+    ["users", "leads", "owner_id", "owns"],
+    ["contacts", "leads", "converted_contact_id", "converted to", "0..1:N"],
+    ["pipelines", "pipeline_stages", "pipeline_id", "stages"],
+    ["accounts", "deals", "account_id", "deals"],
+    ["contacts", "deals", "contact_id", "main contact", "0..1:N"],
+    ["users", "deals", "owner_id", "owns"],
+    ["pipeline_stages", "deals", "stage_id", "stage"],
+    ["deals", "deal_items", "deal_id", "items", "1:1..N"],
+    ["products", "deal_items", "product_id", ""],
+    ["users", "activities", "user_id", "does"],
+    ["contacts", "activities", "contact_id", ""],
+    ["deals", "activities", "deal_id", "", "0..1:N"],
+    ["deals", "notes", "deal_id", "notes"],
+    ["users", "notes", "author_id", "author"]
+  ]
+}

@@ -1,0 +1,87 @@
+erDiagram
+    %% Warehouse & fulfilment — exported from an old wiki page
+    SUPPLIER ||--o{ PRODUCT : supplies
+    CATEGORY ||--o{ PRODUCT : groups
+    PRODUCT ||--o{ STOCK_LEVEL : "stocked as"
+    WAREHOUSE ||--|{ BIN : has
+    BIN ||--o{ STOCK_LEVEL : holds
+    SUPPLIER ||--o{ PURCHASE_ORDER : receives
+    PURCHASE_ORDER ||--|{ PO_LINE : contains
+    PRODUCT ||--o{ PO_LINE : ""
+    WAREHOUSE ||--o{ PURCHASE_ORDER : "delivered to"
+    CUSTOMER ||--o{ SALES_ORDER : places
+    CUSTOMER ||--o{ ADDRESS : has
+    ADDRESS ||--o{ SALES_ORDER : "ships to"
+    SALES_ORDER ||--|{ SO_LINE : contains
+    PRODUCT ||--o{ SO_LINE : ""
+    SALES_ORDER ||--o{ SHIPMENT : "fulfilled by"
+    WAREHOUSE ||--o{ SHIPMENT : "ships from"
+    CARRIER ||--o{ SHIPMENT : carries
+    SHIPMENT ||--|{ PARCEL : packs
+    BIN ||--o{ PICK_TASK : "pick from"
+    SO_LINE ||--o{ PICK_TASK : "picked by"
+
+    SUPPLIER { int id PK
+               string name
+               string country }
+    CATEGORY { int id PK
+               string name }
+    PRODUCT { int id PK
+              string sku UK
+              string name
+              int supplier_id FK
+              int category_id FK }
+    WAREHOUSE { int id PK
+                string code UK
+                string city }
+    BIN { int id PK
+          int warehouse_id FK
+          string code }
+    STOCK_LEVEL { int product_id PK,FK
+                  int bin_id PK,FK
+                  int qty }
+    PURCHASE_ORDER { int id PK
+                     int supplier_id FK
+                     int warehouse_id FK
+                     date expected_on }
+    PO_LINE { int po_id PK,FK
+              int product_id PK,FK
+              int qty }
+    CUSTOMER { int id PK
+               string name
+               string email UK }
+    ADDRESS { int id PK
+              int customer_id FK
+              string line1
+              string city }
+    SALES_ORDER { int id PK
+                  int customer_id FK
+                  int address_id FK
+                  string status }
+    SO_LINE { int id PK
+              int order_id FK
+              int product_id FK
+              int qty }
+    SHIPMENT { int id PK
+               int order_id FK
+               int warehouse_id FK
+               int carrier_id FK
+               string tracking_no }
+    CARRIER { int id PK
+              string name }
+    PARCEL { int id PK
+             int shipment_id FK
+             decimal weight_kg }
+    PICK_TASK { int id PK
+                int so_line_id FK
+                int bin_id FK
+                int qty
+                datetime done_at }
+    AUDIT_LOG { int id PK
+                string entity
+                string action
+                datetime at }
+    SETTINGS { string key PK
+               string value }
+    EXCHANGE_RATE { string currency PK
+                    decimal rate }

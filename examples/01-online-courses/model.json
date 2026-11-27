@@ -1,0 +1,45 @@
+{
+  "pageTitle": "Online courses ERD",
+  "title": "Online course platform",
+  "subtitle": "Built from PostgreSQL DDL. Groups were proposed by the skill.",
+  "lang": "en",
+  "direction": "DOWN",
+  "groups": [
+    { "title": "People", "tables": {
+      "users": ["uuid id PK", "text email UK", "text full_name", "text role | student | instructor | admin"]
+    }},
+    { "title": "Catalog", "tables": {
+      "categories": ["serial id PK", "text name UK", "int parent_id FK"],
+      "courses": ["uuid id PK", "text title", "int category_id FK", "uuid instructor_id FK", "numeric price", "timestamptz published_at"],
+      "modules": ["uuid id PK", "uuid course_id FK", "text title", "int position"],
+      "lessons": ["uuid id PK", "uuid module_id FK", "text title", "text kind | video | article | quiz", "int duration_s"],
+      "reviews": ["uuid id PK", "uuid course_id FK", "uuid user_id FK", "smallint rating | 1..5", "text body"]
+    }},
+    { "title": "Learning", "tables": {
+      "enrollments": ["uuid id PK", "uuid user_id FK", "uuid course_id FK", "timestamptz enrolled_at"],
+      "lesson_progress": ["uuid enrollment_id PK,FK", "uuid lesson_id PK,FK", "timestamptz completed_at"],
+      "certificates": ["uuid id PK", "uuid enrollment_id FK,UK", "timestamptz issued_at", "text code UK"]
+    }},
+    { "title": "Billing", "tables": {
+      "orders": ["uuid id PK", "uuid user_id FK", "numeric total", "text status | pending | paid | refunded", "timestamptz created_at"],
+      "order_items": ["uuid order_id PK,FK", "uuid course_id PK,FK", "numeric price"]
+    }}
+  ],
+  "relations": [
+    ["categories", "categories", "parent_id", "parent"],
+    ["categories", "courses", "category_id", "contains"],
+    ["users", "courses", "instructor_id", "teaches"],
+    ["courses", "modules", "course_id", "modules"],
+    ["modules", "lessons", "module_id", "lessons"],
+    ["courses", "reviews", "course_id", ""],
+    ["users", "reviews", "user_id", "writes"],
+    ["users", "enrollments", "user_id", "enrolls"],
+    ["courses", "enrollments", "course_id", ""],
+    ["enrollments", "lesson_progress", "enrollment_id", "progress"],
+    ["lessons", "lesson_progress", "lesson_id", ""],
+    ["enrollments", "certificates", "enrollment_id", "earns", "1:1"],
+    ["users", "orders", "user_id", "places"],
+    ["orders", "order_items", "order_id", "items"],
+    ["courses", "order_items", "course_id", ""]
+  ]
+}
